@@ -99,11 +99,23 @@ const app = express();
 app.set('trust proxy', true);
 app.use(express.json({ limit: '15mb' }));
 
+// Los archivos pueden estar en public/ (estructura normal) o sueltos en la raíz
+// (si se subieron a GitHub sin carpetas). Solo se sirven los de esta lista.
 const pub = path.join(__dirname, 'public');
-app.get('/', (req, res) => res.sendFile(path.join(pub, 'play.html')));
-app.get('/pantalla', (req, res) => res.sendFile(path.join(pub, 'host.html')));
-app.get('/admin', (req, res) => res.sendFile(path.join(pub, 'admin.html')));
-app.use(express.static(pub, { index: false }));
+const ASSETS = {
+  'play.html': 'play.html', 'host.html': 'host.html', 'admin.html': 'admin.html',
+  'css/theme.css': 'theme.css', 'js/bg.js': 'bg.js',
+  'img/logo-blanco.webp': 'logo-blanco.webp', 'img/logo-azul.webp': 'logo-azul.webp',
+};
+function assetPath(rel) {
+  const inPublic = path.join(pub, rel);
+  return fs.existsSync(inPublic) ? inPublic : path.join(__dirname, ASSETS[rel]);
+}
+const sendAsset = rel => (req, res) => res.sendFile(assetPath(rel));
+app.get('/', sendAsset('play.html'));
+app.get('/pantalla', sendAsset('host.html'));
+app.get('/admin', sendAsset('admin.html'));
+for (const rel of Object.keys(ASSETS)) app.get('/' + rel, sendAsset(rel));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '1h' }));
 
 function lanAddress() {
