@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0604">
+<title>Quiz Mariva · Fiesta de Fin de Año</title>
+<link rel="icon" href="/img/logo-blanco.webp">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+  body { min-height: 100dvh; -webkit-tap-highlight-color: transparent; user-select: none; }
+  #app { min-height: 100dvh; display: flex; flex-direction: column; padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 30px; font-size: .9rem; color: var(--muted); }
+  .topbar b { color: var(--gold-soft); font-weight: 700; }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+  .logo-sm { width: 120px; margin: 6px auto 0; opacity: .95; }
+
+  /* unirse */
+  .join h1 { font-size: clamp(2.6rem, 13vw, 4rem); }
+  .join .ruled { font-size: 1.05rem; width: 100%; }
+  .join form { width: 100%; display: grid; gap: 14px; margin-top: 8px; }
+  .join input { text-align: center; font-size: 1.25rem; padding: 1em; border-radius: 999px; }
+  .join .btn { width: 100%; font-size: 1.2rem; }
+  .err { color: var(--bad); min-height: 1.3em; font-size: .95rem; }
+
+  .big-icon { font-size: 3.4rem; line-height: 1; }
+  h2.display { font-size: clamp(1.9rem, 9vw, 2.8rem); }
+  .lead { font-size: 1.1rem; color: var(--muted); max-width: 30ch; line-height: 1.4; }
+  .name-pill { padding: .5em 1.2em; border-radius: 999px; background: rgba(184, 105, 43, .25); border: 1px solid rgba(232, 181, 106, .35); font-weight: 700; font-size: 1.15rem; }
+  .dots i { display: inline-block; width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--gold); animation: pulse 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+
+  /* pregunta */
+  .qwrap { flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+  .tbar { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .tbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--copper), var(--gold)); transform-origin: left; }
+  .tbar.low i { background: var(--bad); }
+  .qtext { font: 400 1.35rem/1.25 var(--display); text-align: center; margin: 4px 0; text-wrap: balance; }
+  .qimg { max-height: 26vh; max-width: 100%; border-radius: 14px; align-self: center; object-fit: contain; }
+  .answers { display: grid; gap: 10px; margin-top: auto; }
+  .answers.tf { grid-template-columns: 1fr 1fr; }
+  .ans { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 14px 16px; border: 0; border-radius: 18px; color: #fff; font: 700 1.1rem/1.2 var(--ui); text-align: left; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18); transition: transform .1s, opacity .25s, filter .25s; animation: rise .35s both; }
+  .ans:active { transform: scale(.97); }
+  .answers.tf .ans { flex-direction: column; justify-content: center; min-height: 34vh; font-size: 1.35rem; text-align: center; }
+  .answers.tf .ans .opt-badge { width: 2.4em; height: 2.4em; font-size: 1.3rem; }
+  .answers.locked .ans { pointer-events: none; }
+  .answers.locked .ans:not(.picked) { opacity: .25; filter: saturate(.3); }
+  .ans.picked { box-shadow: 0 0 0 3px var(--cream), 0 8px 24px rgba(0, 0, 0, .35); }
+  .sent { text-align: center; color: var(--gold-soft); font-weight: 600; min-height: 1.4em; }
+
+  /* resultado */
+  .result .big-icon { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; font-size: 3.6rem; }
+  .result.ok .big-icon { background: rgba(127, 201, 138, .15); border: 2px solid var(--ok); color: var(--ok); }
+  .result.bad .big-icon { background: rgba(224, 112, 90, .12); border: 2px solid var(--bad); color: var(--bad); }
+  .pts { font: 200 3.2rem/1 var(--display); color: var(--gold-soft); }
+  .streak { font-weight: 700; color: var(--gold); }
+  .correct-was { font-size: 1rem; color: var(--muted); }
+  .correct-was b { color: var(--cream); }
+  .rankcard { width: 100%; padding: 18px; display: flex; justify-content: space-around; }
+  .rankcard div { text-align: center; }
+  .rankcard b { display: block; font: 300 2.2rem var(--display); color: var(--gold-soft); }
+  .rankcard span { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .rank-hero { font: 200 6rem/1 var(--display); color: var(--gold-soft); }
+  .mini-top { width: 100%; display: grid; gap: 6px; }
+  .mini-top div { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: 12px; font-weight: 600; }
+  .mini-top div.me { border-color: var(--gold); background: rgba(184, 105, 43, .25); }
+  .mini-top em { font-style: normal; color: var(--gold); margin-right: 10px; }
+  .conn { position: fixed; top: 0; left: 0; right: 0; text-align: center; padding: 6px; font-size: .85rem; background: #5a1f17; color: #fff; z-index: 10; }
+</style>
+</head>
+<body>
+<script src="/js/bg.js" data-density="0.5"></script>
+<div class="conn hidden" id="conn">Reconectando…</div>
+<div id="app"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const LETTERS = ['A', 'B', 'C', 'D'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('es-AR');
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+
+let playerId = store.get('quizPlayerId');
+let myName = store.get('quizName') || '';
+let S = null, viewKey = '', deadline = 0, phaseDur = 0, joined = false, pending = null;
+
+const socket = io({ transports: ['websocket', 'polling'] });
+socket.on('connect', () => {
+  $('#conn').classList.add('hidden');
+  if (playerId) rejoin(); else if (!joined) renderJoin();
+});
+socket.on('disconnect', () => { if (joined) $('#conn').classList.remove('hidden'); });
+socket.on('state', s => { S = s; deadline = performance.now() + (s.remaining || 0); render(); });
+socket.on('kicked', ({ reason }) => {
+  joined = false; S = null; viewKey = '';
+  if (reason !== 'other-device') { store.del('quizPlayerId'); playerId = null; }
+  renderJoin(reason === 'other-device' ? 'Abriste el juego en otro dispositivo.' : reason === 'reset' ? 'El juego se reinició. Volvé a entrar.' : 'Te sacaron del juego.');
+});
+
+function rejoin() {
+  socket.emit('player:join', { playerId }, res => {
+    if (res && res.ok) { joined = true; }
+    else { store.del('quizPlayerId'); playerId = null; renderJoin(); }
+  });
+}
+
+/* ---------- unirse ---------- */
+function renderJoin(msg) {
+  viewKey = 'join';
+  app.innerHTML = `
+    <div class="center join">
+      <div class="eyebrow" style="color:var(--gold);font-weight:600;letter-spacing:.2em;font-size:.8rem;text-transform:uppercase">✦ Fiesta de Fin de Año</div>
+      <h1 class="display rise">Quiz<br>de fin de año</h1>
+      <div class="ruled rise" style="animation-delay:.1s">Respondé rápido · sumá puntos</div>
+      <form id="joinForm" class="rise" style="animation-delay:.2s">
+        <input id="name" maxlength="20" placeholder="Tu nombre" autocomplete="nickname" value="${esc(myName)}" required>
+        <button class="btn" id="joinBtn">Entrar al juego</button>
+        <div class="err" id="err">${esc(msg || '')}</div>
+      </form>
+    </div>
+    <img class="logo logo-sm" src="/img/logo-blanco.webp" alt="Mariva">`;
+  $('#joinForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#name').value.trim();
+    if (!name) return;
+    $('#joinBtn').disabled = true;
+    socket.emit('player:join', { name }, res => {
+      $('#joinBtn').disabled = false;
+      if (!res || !res.ok) return $('#err').textContent = (res && res.error) || 'No se pudo entrar';
+      playerId = res.playerId; myName = res.name; joined = true;
+      store.set('quizPlayerId', playerId); store.set('quizName', name);
+    });
+  };
+}
+
+/* ---------- render por fase ---------- */
+function topBar() {
+  if (!S || !S.me) return '';
+  const showScore = S.phase !== 'lobby';
+  return `<div class="topbar"><span>${esc(S.me.name)}</span>${showScore ? `<span><b>${fmt(S.me.score)}</b> pts</span>` : ''}</div>`;
+}
+
+function render() {
+  if (!S || !joined) return;
+  const key = `${S.phase}:${S.qIndex}`;
+  if (key === viewKey && S.phase !== 'question') return;
+  const fresh = key !== viewKey;
+  viewKey = key;
+
+  if (S.phase === 'lobby') {
+    app.innerHTML = `${topBar()}
+      <div class="center">
+        <div class="big-icon pop">✦</div>
+        <h2 class="display rise">¡Ya estás<br>adentro!</h2>
+        <div class="name-pill rise" style="animation-delay:.1s">${esc(S.me.name)}</div>
+        <p class="lead rise" style="animation-delay:.2s">Mirá la pantalla grande. Apenas arranque, las preguntas aparecen acá.</p>
+        <div class="dots"><i></i><i></i><i></i></div>
+      </div>
+      <img class="logo logo-sm" src="/img/logo-blanco.webp" alt="Mariva">`;
+  }
+
+  else if (S.phase === 'intro') {
+    app.innerHTML = `${topBar()}
+      <div class="center">
+        <div class="ruled rise" style="font-size:1.1rem;padding-inline:1.5em">Pregunta ${S.qIndex + 1} de ${S.total}</div>
+        <div class="qtext rise" style="font-size:1.6rem;animation-delay:.1s">${esc(S.question.text)}</div>
+        <p class="lead">¡Preparate!</p>
+        <div class="dots"><i></i><i></i><i></i></div>
+      </div>`;
+  }
+
+  else if (S.phase === 'question') {
+    if (fresh) {
+      const q = S.question;
+      phaseDur = q.time * 1000;
+      pending = null;
+      const tf = q.type === 'tf';
+      app.innerHTML = `${topBar()}
+        <div class="qwrap">
+          <div class="tbar" id="tbar"><i id="tfill"></i></div>
+          <div class="qtext">${esc(q.text)}</div>
+          ${q.image ? `<img class="qimg" src="${esc(q.image)}" alt="">` : ''}
+          <div class="answers ${tf ? 'tf' : ''}" id="answers">
+            ${q.options.map((o, i) => `
+              <button class="ans" data-i="${i}" style="background:var(--opt-${tf ? (i === 0 ? 1 : 2) : i});animation-delay:${i * .05}s">
+                <span class="opt-badge">${tf ? (i === 0 ? '✓' : '✕') : LETTERS[i]}</span><span>${esc(o)}</span>
+              </button>`).join('')}
+          </div>
+          <div class="sent" id="sent"></div>
+        </div>`;
+      $('#answers').onclick = e => {
+        const b = e.target.closest('.ans'); if (!b || pending !== null || S.answered != null) return;
+        const choice = +b.dataset.i;
+        pending = choice;
+        lockAnswer(choice);
+        if (navigator.vibrate) navigator.vibrate(30);
+        socket.emit('player:answer', { qIndex: S.qIndex, choice }, res => {
+          if (res && res.ok) { S.answered = choice; $('#sent').textContent = '¡Respuesta enviada! Esperando al resto…'; }
+          else { pending = null; unlock(); $('#sent').textContent = (res && res.error) || 'No se pudo enviar, probá de nuevo'; }
+        });
+      };
+    }
+    if (S.answered != null) { lockAnswer(S.answered); $('#sent').textContent = '¡Respuesta enviada! Esperando al resto…'; }
+  }
+
+  else if (S.phase === 'reveal') {
+    const r = S.result || {};
+    const q = S.question;
+    const none = r.choice == null;
+    app.innerHTML = `${topBar()}
+      <div class="center result ${r.correct ? 'ok' : 'bad'}">
+        <div class="big-icon pop">${r.correct ? '✓' : none ? '⏱' : '✕'}</div>
+        <h2 class="display rise">${r.correct ? '¡Correcto!' : none ? 'Sin respuesta' : 'Incorrecto'}</h2>
+        ${r.correct ? `<div class="pts rise" style="animation-delay:.1s">+${fmt(r.points)}</div>` : ''}
+        ${r.correct && S.me.streak >= 2 ? `<div class="streak rise">🔥 ${S.me.streak} seguidas</div>` : ''}
+        ${!r.correct ? `<div class="correct-was rise">La respuesta era <b>${esc(q.options[q.correct])}</b></div>` : ''}
+        <div class="rankcard glass rise" style="animation-delay:.2s">
+          <div><b>#${S.me.rank}</b><span>de ${fmt(S.me.players)}</span></div>
+          <div><b>${fmt(S.me.score)}</b><span>puntos</span></div>
+        </div>
+      </div>`;
+  }
+
+  else if (S.phase === 'leaderboard' || S.phase === 'final') {
+    const final = S.phase === 'final';
+    const inTop = (S.top || []).some(p => p.id === S.me.id);
+    const msg = final
+      ? (S.me.rank === 1 ? '¡Ganaste! 🏆' : S.me.rank <= 3 ? '¡Estás en el podio!' : '¡Gracias por jugar!')
+      : (S.me.rank <= 3 ? '¡Estás en el podio!' : inTop ? '¡Estás en el top 8!' : 'Seguí sumando, todavía quedan preguntas');
+    app.innerHTML = `${topBar()}
+      <div class="center">
+        <div class="ruled" style="font-size:1rem;padding-inline:1.5em">${final ? 'Resultado final' : 'Tu posición'}</div>
+        <div class="rank-hero pop">#${S.me.rank}</div>
+        <div class="lead">${fmt(S.me.score)} puntos · de ${fmt(S.me.players)} jugadores</div>
+        <h2 class="display rise" style="font-size:1.8rem">${msg}</h2>
+        <div class="mini-top">
+          ${(S.top || []).slice(0, 3).map(p => `<div class="glass ${p.id === S.me.id ? 'me' : ''}"><span><em>${p.rank}</em>${esc(p.name)}</span><span>${fmt(p.score)}</span></div>`).join('')}
+        </div>
+      </div>
+      ${final ? '<img class="logo logo-sm" src="/img/logo-blanco.webp" alt="Mariva">' : ''}`;
+  }
+}
+
+function lockAnswer(i) {
+  const a = $('#answers'); if (!a) return;
+  a.classList.add('locked');
+  a.querySelectorAll('.ans').forEach(b => b.classList.toggle('picked', +b.dataset.i === i));
+}
+function unlock() {
+  const a = $('#answers'); if (!a) return;
+  a.classList.remove('locked'); a.querySelectorAll('.ans').forEach(b => b.classList.remove('picked'));
+}
+
+(function tick() {
+  if (S && S.phase === 'question') {
+    const f = $('#tfill');
+    if (f) {
+      const left = Math.max(0, deadline - performance.now());
+      f.style.transform = `scaleX(${left / phaseDur})`;
+      $('#tbar').classList.toggle('low', left < 5000);
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* si el celular se bloqueó y vuelve, re-sincronizar */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && playerId && socket.connected) { viewKey = ''; rejoin(); }
+});
+</script>
+</body>
+</html>

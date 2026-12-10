@@ -1,0 +1,22 @@
+{
+  "name": "mariva-quiz-fin-de-ano",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quiz en vivo para la Fiesta de Fin de Año de Mariva",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "simular": "node tools/simular.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

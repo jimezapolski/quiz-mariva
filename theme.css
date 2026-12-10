@@ -1,0 +1,130 @@
+/* Estética de la invitación: noche cálida, lluvia de luces doradas, botón cobre */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter+Tight:wght@200;300;400&display=swap');
+
+:root {
+  --bg: #0a0604;
+  --bg-2: #160d07;
+  --copper: #b8692b;
+  --copper-hi: #cf8240;
+  --copper-lo: #8e4c1c;
+  --gold: #e8b56a;
+  --gold-soft: #f3d3a0;
+  --cream: #f7efe4;
+  --muted: rgba(247, 239, 228, .62);
+  --line: rgba(247, 239, 228, .55);
+  --glass: rgba(20, 12, 7, .55);
+  --glass-brd: rgba(232, 181, 106, .22);
+  --ok: #7fc98a;
+  --bad: #e0705a;
+  --display: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  --ui: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+
+  /* colores de las opciones: todos de la paleta cálida, distinguibles por tono + letra */
+  --opt-0: #b8692b; /* cobre */
+  --opt-1: #c99a3e; /* dorado */
+  --opt-2: #8a3b2a; /* borgoña */
+  --opt-3: #5b6b4a; /* oliva */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* fondo: brillo de escenario + canvas animado (bg.js) */
+.stage-bg {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgba(207, 130, 64, .28), transparent 70%),
+    radial-gradient(30% 40% at 12% 62%, rgba(232, 181, 106, .14), transparent 70%),
+    radial-gradient(30% 40% at 88% 58%, rgba(232, 181, 106, .14), transparent 70%),
+    radial-gradient(80% 50% at 50% 110%, rgba(0, 0, 0, .9), transparent 70%),
+    linear-gradient(180deg, #1b0f07 0%, #0d0805 55%, #050302 100%);
+}
+#bg-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; width: 100%; height: 100%; }
+
+.display {
+  font-family: var(--display);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  line-height: .98;
+  margin: 0;
+}
+.ruled {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: .45em 0;
+  font-family: var(--display);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  text-align: center;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--copper); color: var(--cream);
+  font: 600 1.1rem/1 var(--ui);
+  padding: .95em 1.8em;
+  box-shadow: 0 8px 30px rgba(184, 105, 43, .35), inset 0 1px 0 rgba(255, 255, 255, .15);
+  transition: transform .12s ease, background .2s ease, opacity .2s;
+  text-decoration: none;
+}
+.btn:hover { background: var(--copper-hi); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.ghost { background: transparent; border: 1px solid var(--glass-brd); box-shadow: none; color: var(--cream); }
+.btn.ghost:hover { background: rgba(232, 181, 106, .08); }
+.btn.small { font-size: .9rem; padding: .6em 1.1em; }
+.btn.danger { background: #7d2c22; }
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-brd);
+  border-radius: 22px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.logo { display: block; height: auto; }
+
+input, textarea, select {
+  font: 500 1rem var(--ui);
+  color: var(--cream);
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--glass-brd);
+  border-radius: 14px;
+  padding: .85em 1em;
+  outline: none;
+  width: 100%;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232, 181, 106, .15); }
+select option { background: #1b0f07; }
+
+.sparkle { color: var(--gold); }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+/* letras de opción */
+.opt-badge {
+  flex: none; display: grid; place-items: center;
+  width: 1.9em; height: 1.9em; border-radius: 50%;
+  background: rgba(0, 0, 0, .28); font-weight: 800;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.rise { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.pop { animation: pop .45s cubic-bezier(.2, .8, .2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

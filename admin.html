@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Quiz Mariva</title>
+<link rel="icon" href="/img/logo-blanco.webp">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+  body { min-height: 100%; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  header.top .logo { width: 150px; }
+  header.top .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  h1.display { font-size: clamp(2rem, 5vw, 3.4rem); }
+  .sub { margin: 10px 0 28px; }
+
+  /* login */
+  #login { max-width: 380px; margin: 14vh auto 0; padding: 34px; text-align: center; }
+  #login .logo { width: 170px; margin: 0 auto 24px; }
+  #login form { display: grid; gap: 14px; margin-top: 20px; }
+  .err { color: var(--bad); min-height: 1.2em; font-size: .95rem; }
+
+  .grid { display: grid; grid-template-columns: 1fr 420px; gap: 24px; align-items: start; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+  /* lista */
+  .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .list-head h2 { margin: 0; font: 600 1.1rem var(--ui); }
+  .qlist { display: grid; gap: 10px; }
+  .qcard { display: grid; grid-template-columns: 34px 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 16px; cursor: pointer; transition: border-color .2s, background .2s; }
+  .qcard:hover { border-color: rgba(232, 181, 106, .5); }
+  .qcard.active { border-color: var(--gold); background: rgba(184, 105, 43, .16); }
+  .qnum { font: 300 1.6rem var(--display); color: var(--gold); text-align: center; }
+  .thumb { width: 64px; height: 48px; border-radius: 10px; background: rgba(255,255,255,.05) center/cover no-repeat; display: grid; place-items: center; color: var(--muted); font-size: .7rem; }
+  .qtext { font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { display: flex; gap: 8px; margin-top: 5px; font-size: .8rem; color: var(--muted); flex-wrap: wrap; }
+  .tag { border: 1px solid var(--glass-brd); border-radius: 999px; padding: 2px 8px; }
+  .tag.ok { color: var(--ok); border-color: rgba(127, 201, 138, .35); }
+  .actions { display: flex; gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--cream); cursor: pointer; font-size: 1rem; display: grid; place-items: center; }
+  .icon-btn:hover { background: rgba(232, 181, 106, .12); border-color: var(--glass-brd); }
+  .icon-btn:disabled { opacity: .25; cursor: default; background: none; }
+  .empty { padding: 40px; text-align: center; }
+
+  /* formulario */
+  #editor { padding: 22px; position: sticky; top: 20px; }
+  #editor h2 { margin: 0 0 16px; font: 600 1.1rem var(--ui); display: flex; justify-content: space-between; align-items: center; }
+  .field { margin-bottom: 16px; }
+  .field > label { display: block; font-size: .82rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+  textarea { resize: vertical; min-height: 84px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,.35); border: 1px solid var(--glass-brd); border-radius: 14px; padding: 4px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: 600 .95rem var(--ui); padding: .7em; border-radius: 10px; cursor: pointer; }
+  .seg button.on { background: var(--copper); color: var(--cream); }
+
+  .drop { border: 1.5px dashed var(--glass-brd); border-radius: 16px; padding: 18px; text-align: center; cursor: pointer; color: var(--muted); transition: border-color .2s, background .2s; position: relative; }
+  .drop:hover, .drop.over { border-color: var(--gold); background: rgba(232, 181, 106, .06); }
+  .drop img { max-width: 100%; max-height: 190px; border-radius: 10px; display: block; margin: 0 auto; }
+  .drop .rm { position: absolute; top: 8px; right: 8px; }
+
+  .opts { display: grid; gap: 8px; }
+  .opt { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+  .opt .opt-badge { font-size: .85rem; color: var(--cream); }
+  .opt label.radio { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .opt input[type=radio] { width: 18px; height: 18px; accent-color: var(--copper); margin: 0; }
+  .opt.correct input[type=text] { border-color: rgba(127, 201, 138, .6); }
+  .tf-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tf-opts label { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid var(--glass-brd); cursor: pointer; font-weight: 600; }
+  .tf-opts input { accent-color: var(--copper); width: 18px; height: 18px; margin: 0; }
+  .tf-opts label:has(input:checked) { border-color: var(--ok); background: rgba(127, 201, 138, .08); }
+  .hint { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+  .form-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .form-actions .btn { flex: 1; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120%); padding: 12px 20px; border-radius: 999px; background: #241509; border: 1px solid var(--glass-brd); transition: transform .3s; z-index: 10; }
+  .toast.show { transform: translateX(-50%); }
+  .join-box { display: flex; gap: 14px; align-items: center; padding: 14px 16px; margin-bottom: 22px; }
+  .join-box img { width: 74px; height: 74px; border-radius: 10px; }
+  .join-box code { font: 600 1.05rem var(--ui); color: var(--gold); word-break: break-all; }
+</style>
+</head>
+<body>
+<script src="/js/bg.js" data-density="0.6"></script>
+
+<section id="login" class="glass hidden">
+  <img class="logo" src="/img/logo-blanco.webp" alt="Mariva">
+  <h1 class="display" style="font-size:1.8rem">Admin del quiz</h1>
+  <form id="loginForm">
+    <input id="pin" type="password" placeholder="PIN" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<div class="wrap hidden" id="app">
+  <header class="top">
+    <img class="logo" src="/img/logo-blanco.webp" alt="Mariva">
+    <div class="links">
+      <a class="btn small" href="/pantalla" target="_blank">▶ Abrir pantalla del juego</a>
+      <button class="btn small ghost" id="logout">Salir</button>
+    </div>
+  </header>
+
+  <h1 class="display">Preguntas del quiz</h1>
+  <p class="sub muted">Creá, editá y ordená las preguntas. Se juegan en este orden.</p>
+
+  <div class="join-box glass">
+    <img src="/api/qr.svg" alt="QR para unirse">
+    <div>
+      <div class="muted" style="font-size:.85rem">Link para los jugadores</div>
+      <code id="joinUrl">…</code>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <div class="list-head">
+        <h2 id="count">Preguntas</h2>
+        <button class="btn small" id="newBtn">+ Nueva pregunta</button>
+      </div>
+      <div class="qlist" id="qlist"></div>
+    </section>
+
+    <aside id="editor" class="glass">
+      <h2><span id="edTitle">Nueva pregunta</span><button class="icon-btn" id="edClose" title="Cancelar">✕</button></h2>
+      <form id="qForm">
+        <div class="field">
+          <label>Tipo</label>
+          <div class="seg" id="typeSeg">
+            <button type="button" data-type="mc" class="on">Múltiple opción</button>
+            <button type="button" data-type="tf">Verdadero / Falso</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="qText">Pregunta</label>
+          <textarea id="qText" maxlength="240" placeholder="Escribí la pregunta…" required></textarea>
+        </div>
+        <div class="field">
+          <label>Imagen (opcional)</label>
+          <div class="drop" id="drop">
+            <div id="dropEmpty">Arrastrá una imagen o hacé click para elegirla<br><span style="font-size:.8rem">JPG, PNG, WEBP o GIF</span></div>
+            <img id="dropImg" class="hidden" alt="">
+            <button type="button" class="icon-btn rm hidden" id="rmImg" title="Quitar imagen">✕</button>
+          </div>
+          <input type="file" id="file" accept="image/*" class="hidden">
+        </div>
+        <div class="field" id="mcField">
+          <label>Opciones · marcá la correcta</label>
+          <div class="opts" id="opts"></div>
+          <button type="button" class="btn small ghost" id="addOpt" style="margin-top:10px">+ Agregar opción</button>
+        </div>
+        <div class="field hidden" id="tfField">
+          <label>Respuesta correcta</label>
+          <div class="tf-opts">
+            <label><input type="radio" name="tf" value="0" checked> Verdadero</label>
+            <label><input type="radio" name="tf" value="1"> Falso</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="qTime">Tiempo para responder</label>
+          <select id="qTime">
+            <option value="10">10 segundos</option>
+            <option value="15">15 segundos</option>
+            <option value="20" selected>20 segundos</option>
+            <option value="30">30 segundos</option>
+            <option value="45">45 segundos</option>
+            <option value="60">60 segundos</option>
+          </select>
+          <div class="hint">Puntaje: hasta 1000 pts por respuesta correcta; cuanto más rápido, más puntos (mínimo 500).</div>
+        </div>
+        <div class="err" id="formErr"></div>
+        <div class="form-actions">
+          <button class="btn" type="submit" id="saveBtn">Guardar pregunta</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const LETTERS = ['A', 'B', 'C', 'D'];
+let PIN = sessionStorage.getItem('quizPin') || '';
+let questions = [];
+let editing = null;            // id en edición o null
+let form = blankForm();
+
+function blankForm() {
+  return { type: 'mc', text: '', options: ['', '', '', ''], correct: 0, tf: 0, time: 20, image: null, imageData: null };
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+async function api(method, url, body) {
+  const r = await fetch(url, {
+    method, headers: { 'content-type': 'application/json', 'x-admin-pin': PIN },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401) { logout(); throw new Error('PIN incorrecto'); }
+  if (!r.ok) throw new Error(data.error || 'Error');
+  return data;
+}
+
+/* ---------- login ---------- */
+async function tryLogin(pin) {
+  const r = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin }) });
+  return r.ok;
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const pin = $('#pin').value.trim();
+  if (await tryLogin(pin)) { PIN = pin; sessionStorage.setItem('quizPin', pin); start(); }
+  else $('#loginErr').textContent = 'PIN incorrecto';
+};
+function logout() { sessionStorage.removeItem('quizPin'); PIN = ''; $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+$('#logout').onclick = logout;
+
+async function start() {
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  fetch('/api/info').then(r => r.json()).then(i => $('#joinUrl').textContent = i.joinUrl);
+  questions = await api('GET', '/api/questions');
+  renderList(); renderForm();
+}
+
+/* ---------- lista ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function renderList() {
+  $('#count').textContent = `${questions.length} pregunta${questions.length === 1 ? '' : 's'}`;
+  const el = $('#qlist');
+  if (!questions.length) { el.innerHTML = '<div class="glass empty muted">Todavía no hay preguntas. Creá la primera →</div>'; return; }
+  el.innerHTML = questions.map((q, i) => `
+    <div class="qcard glass ${q.id === editing ? 'active' : ''}" data-id="${q.id}">
+      <div class="qnum">${i + 1}</div>
+      <div class="thumb" style="${q.image ? `background-image:url('${q.image}')` : ''}">${q.image ? '' : 'sin img'}</div>
+      <div>
+        <div class="qtext">${esc(q.text)}</div>
+        <div class="meta">
+          <span class="tag">${q.type === 'tf' ? 'V / F' : q.options.length + ' opciones'}</span>
+          <span class="tag">${q.time}s</span>
+          <span class="tag ok">✓ ${esc(q.options[q.correct])}</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" data-act="up" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="icon-btn" data-act="down" title="Bajar" ${i === questions.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="icon-btn" data-act="dup" title="Duplicar">⧉</button>
+        <button class="icon-btn" data-act="del" title="Borrar">🗑</button>
+      </div>
+    </div>`).join('');
+}
+$('#qlist').onclick = async e => {
+  const card = e.target.closest('.qcard'); if (!card) return;
+  const id = card.dataset.id;
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  const i = questions.findIndex(q => q.id === id);
+  try {
+    if (act === 'up' || act === 'down') {
+      const j = act === 'up' ? i - 1 : i + 1;
+      [questions[i], questions[j]] = [questions[j], questions[i]];
+      renderList();
+      questions = await api('POST', '/api/questions/reorder', { ids: questions.map(q => q.id) });
+    } else if (act === 'dup') {
+      const copy = await api('POST', `/api/questions/${id}/duplicate`);
+      questions.splice(i + 1, 0, copy); renderList(); toast('Pregunta duplicada');
+    } else if (act === 'del') {
+      if (!confirm('¿Borrar esta pregunta?')) return;
+      await api('DELETE', `/api/questions/${id}`);
+      questions.splice(i, 1);
+      if (editing === id) { editing = null; form = blankForm(); renderForm(); }
+      renderList(); toast('Pregunta borrada');
+    } else {
+      edit(questions[i]);
+    }
+  } catch (err) { toast(err.message); }
+};
+
+/* ---------- formulario ---------- */
+function edit(q) {
+  editing = q.id;
+  form = {
+    type: q.type, text: q.text, time: q.time, image: q.image, imageData: null,
+    options: q.type === 'mc' ? q.options.slice() : ['', '', '', ''],
+    correct: q.type === 'mc' ? q.correct : 0,
+    tf: q.type === 'tf' ? q.correct : 0,
+  };
+  renderForm(); renderList();
+  if (innerWidth < 920) $('#editor').scrollIntoView({ behavior: 'smooth' });
+}
+$('#newBtn').onclick = () => { editing = null; form = blankForm(); renderForm(); renderList(); $('#qText').focus(); };
+$('#edClose').onclick = $('#newBtn').onclick;
+
+function renderForm() {
+  $('#edTitle').textContent = editing ? 'Editar pregunta' : 'Nueva pregunta';
+  $('#saveBtn').textContent = editing ? 'Guardar cambios' : 'Guardar pregunta';
+  $('#formErr').textContent = '';
+  document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === form.type));
+  $('#mcField').classList.toggle('hidden', form.type !== 'mc');
+  $('#tfField').classList.toggle('hidden', form.type !== 'tf');
+  $('#qText').value = form.text;
+  $('#qTime').value = String(form.time);
+  document.querySelector(`input[name=tf][value="${form.tf}"]`).checked = true;
+  renderOpts(); renderImage();
+}
+function renderOpts() {
+  $('#opts').innerHTML = form.options.map((o, i) => `
+    <div class="opt ${form.correct === i ? 'correct' : ''}">
+      <span class="opt-badge" style="background:var(--opt-${i})">${LETTERS[i]}</span>
+      <input type="text" data-i="${i}" maxlength="90" placeholder="Opción ${LETTERS[i]}" value="${esc(o)}">
+      <div style="display:flex;gap:4px;align-items:center">
+        <label class="radio"><input type="radio" name="correct" value="${i}" ${form.correct === i ? 'checked' : ''}> Correcta</label>
+        ${form.options.length > 2 ? `<button type="button" class="icon-btn" data-rm="${i}" title="Quitar">✕</button>` : ''}
+      </div>
+    </div>`).join('');
+  $('#addOpt').classList.toggle('hidden', form.options.length >= 4);
+}
+$('#opts').oninput = e => { if (e.target.dataset.i != null) form.options[+e.target.dataset.i] = e.target.value; };
+$('#opts').onchange = e => { if (e.target.name === 'correct') { form.correct = +e.target.value; renderOpts(); } };
+$('#opts').onclick = e => {
+  const rm = e.target.closest('[data-rm]'); if (!rm) return;
+  const i = +rm.dataset.rm;
+  form.options.splice(i, 1);
+  if (form.correct === i) form.correct = 0; else if (form.correct > i) form.correct--;
+  renderOpts();
+};
+$('#addOpt').onclick = () => { if (form.options.length < 4) { form.options.push(''); renderOpts(); } };
+$('#typeSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; form.type = b.dataset.type; renderForm(); };
+$('#qText').oninput = e => form.text = e.target.value;
+$('#qTime').onchange = e => form.time = +e.target.value;
+document.querySelectorAll('input[name=tf]').forEach(r => r.onchange = () => form.tf = +r.value);
+
+/* imagen */
+function renderImage() {
+  const src = form.imageData || form.image;
+  $('#dropImg').classList.toggle('hidden', !src);
+  $('#rmImg').classList.toggle('hidden', !src);
+  $('#dropEmpty').classList.toggle('hidden', !!src);
+  if (src) $('#dropImg').src = src;
+}
+const drop = $('#drop');
+drop.onclick = e => { if (!e.target.closest('#rmImg')) $('#file').click(); };
+$('#rmImg').onclick = () => { form.image = null; form.imageData = null; renderImage(); };
+$('#file').onchange = e => { if (e.target.files[0]) loadImage(e.target.files[0]); e.target.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) loadImage(f); };
+
+function readAsDataURL(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+}
+async function loadImage(file) {
+  if (!file.type.startsWith('image/')) return toast('Elegí un archivo de imagen');
+  try {
+    // GIFs se suben tal cual (para no perder la animación); el resto se achica para que cargue rápido en 300 celulares.
+    if (file.type === 'image/gif') {
+      if (file.size > 6e6) return toast('El GIF pesa más de 6 MB');
+      form.imageData = await readAsDataURL(file);
+    } else {
+      const img = new Image();
+      img.src = await readAsDataURL(file);
+      await img.decode();
+      const max = 1600, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      let out = cv.toDataURL('image/webp', .85);
+      if (!out.startsWith('data:image/webp')) out = cv.toDataURL('image/jpeg', .85);
+      form.imageData = out;
+    }
+    renderImage();
+  } catch { toast('No se pudo leer la imagen'); }
+}
+
+$('#qForm').onsubmit = async e => {
+  e.preventDefault();
+  const body = {
+    type: form.type, text: form.text.trim(), time: form.time,
+    options: form.type === 'mc' ? form.options.map(o => o.trim()) : ['Verdadero', 'Falso'],
+    correct: form.type === 'mc' ? form.correct : form.tf,
+  };
+  if (form.type === 'mc') {
+    if (!body.options[body.correct]) return $('#formErr').textContent = 'La opción marcada como correcta está vacía';
+    // quitar opciones vacías manteniendo cuál es la correcta
+    const keep = body.options.map((o, i) => ({ o, i })).filter(x => x.o);
+    body.correct = keep.findIndex(x => x.i === body.correct);
+    body.options = keep.map(x => x.o);
+  }
+  if (form.imageData) body.imageData = form.imageData;
+  else if (!form.image) body.image = null;
+  $('#saveBtn').disabled = true;
+  try {
+    if (editing) {
+      const q = await api('PUT', `/api/questions/${editing}`, body);
+      questions[questions.findIndex(x => x.id === editing)] = q;
+      toast('Cambios guardados');
+    } else {
+      const q = await api('POST', '/api/questions', body);
+      questions.push(q);
+      toast('Pregunta creada');
+    }
+    editing = null; form = blankForm(); renderForm(); renderList();
+  } catch (err) { $('#formErr').textContent = err.message; }
+  finally { $('#saveBtn').disabled = false; }
+};
+
+/* init */
+(async () => {
+  if (PIN && await tryLogin(PIN)) start();
+  else $('#login').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>

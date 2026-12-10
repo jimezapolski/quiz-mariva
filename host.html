@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Mariva · Pantalla</title>
+<link rel="icon" href="/img/logo-blanco.webp">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+  html, body { overflow: hidden; }
+  #screen { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 3.2vh 4vw 3vh; }
+  .brand { position: fixed; left: 50%; bottom: 3.2vh; transform: translateX(-50%); width: clamp(120px, 11vw, 220px); opacity: .95; }
+  .eyebrow { display: inline-flex; align-items: center; gap: .6em; font: 600 clamp(.8rem, 1.1vw, 1.2rem) var(--ui); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+
+  /* ---------- LOBBY ---------- */
+  .lobby { flex: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 4vw; align-items: center; padding-bottom: 8vh; }
+  .lobby h1 { font-size: clamp(3rem, 7.2vw, 9rem); margin: 2vh 0 4vh; }
+  .lobby .ruled { font-size: clamp(1.1rem, 2vw, 2.3rem); max-width: 34ch; }
+  .join { display: flex; align-items: center; gap: 2.4vw; margin-top: 4vh; }
+  .qr { background: var(--cream); padding: 1vw; border-radius: 22px; width: clamp(160px, 17vw, 330px); aspect-ratio: 1; box-shadow: 0 0 80px rgba(232, 181, 106, .25); }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .join-url { font: 700 clamp(1.4rem, 2.5vw, 3rem) var(--ui); color: var(--cream); word-break: break-all; }
+  .join-url small { display: block; font: 500 clamp(.9rem, 1.2vw, 1.4rem) var(--ui); color: var(--muted); margin-bottom: .5em; }
+  .players-panel { height: 72vh; display: flex; flex-direction: column; padding: 2.2vw; }
+  .count { display: flex; align-items: baseline; gap: .4em; }
+  .count b { font: 200 clamp(4rem, 9vw, 11rem) var(--display); line-height: .9; color: var(--gold-soft); }
+  .count span { font: 500 clamp(1rem, 1.6vw, 1.8rem) var(--ui); color: var(--muted); }
+  .chips { flex: 1; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .55vw; margin-top: 2vh; mask-image: linear-gradient(180deg, #000 80%, transparent); }
+  .chip { padding: .45em .95em; border-radius: 999px; background: rgba(184, 105, 43, .22); border: 1px solid rgba(232, 181, 106, .3); font: 600 clamp(.85rem, 1.15vw, 1.35rem) var(--ui); cursor: pointer; animation: pop .4s both; }
+  .chip:hover { background: rgba(160, 50, 40, .5); text-decoration: line-through; }
+  .waiting { animation: pulse 2s infinite; }
+
+  /* ---------- INTRO ---------- */
+  .intro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5vh; padding-bottom: 10vh; }
+  .intro .ruled { font-size: clamp(1.2rem, 2.2vw, 2.6rem); padding-inline: 2em; }
+  .qtitle { font: 300 clamp(2rem, 4.6vw, 6rem)/1.08 var(--display); letter-spacing: -.015em; max-width: 22ch; margin: 0; text-wrap: balance; }
+  .bar { width: min(60vw, 900px); height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--copper), var(--gold)); transform-origin: left; }
+
+  /* ---------- PREGUNTA / REVELADO ---------- */
+  .q { flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: 2.4vh; min-height: 0; padding-bottom: 7.5vh; }
+  .q-head { display: flex; align-items: center; gap: 3vw; }
+  .q-head .qtitle { font-size: clamp(1.6rem, 3.3vw, 4.2rem); max-width: none; flex: 1; text-align: center; }
+  .stat { width: clamp(90px, 9vw, 170px); text-align: center; flex: none; }
+  .stat b { display: block; font: 200 clamp(2.4rem, 4.6vw, 6rem)/1 var(--display); color: var(--gold-soft); }
+  .stat span { font: 600 clamp(.7rem, .95vw, 1.1rem) var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .timer { position: relative; width: clamp(90px, 9vw, 170px); aspect-ratio: 1; flex: none; }
+  .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .timer circle { fill: none; stroke-width: 6; }
+  .timer .track { stroke: rgba(255, 255, 255, .12); }
+  .timer .prog { stroke: var(--gold); stroke-linecap: round; transition: stroke .3s; }
+  .timer.low .prog { stroke: var(--bad); }
+  .timer b { position: absolute; inset: 0; display: grid; place-items: center; font: 300 clamp(2rem, 3.8vw, 5rem) var(--display); }
+  .media { min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .media img { max-height: 100%; max-width: 70%; border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); object-fit: contain; }
+  .media .reveal-msg { text-align: center; }
+  .reveal-msg b { display: block; font: 200 clamp(3rem, 7vw, 9rem)/1 var(--display); color: var(--gold-soft); }
+  .reveal-msg span { font: 500 clamp(1rem, 1.6vw, 2rem) var(--ui); color: var(--muted); }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vw; }
+  .option { position: relative; overflow: hidden; display: flex; align-items: center; gap: 1.1vw; padding: 2.4vh 1.6vw; border-radius: 20px; color: #fff; font: 700 clamp(1.1rem, 2.1vw, 2.6rem)/1.15 var(--ui); box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18); transition: opacity .4s, transform .4s, filter .4s; animation: rise .45s both; }
+  .option .opt-badge { font-size: .8em; }
+  .noimg .option { min-height: 15vh; }
+  .option .txt { flex: 1; position: relative; z-index: 1; }
+  .option .n { position: relative; z-index: 1; font: 300 1.1em var(--display); opacity: 0; }
+  .option .fill { position: absolute; inset: 0 auto 0 0; background: rgba(255, 255, 255, .13); width: 0; transition: width 1s cubic-bezier(.2, .8, .2, 1); }
+  .revealed .option.wrong { opacity: .28; filter: saturate(.4); }
+  .revealed .option.right { transform: scale(1.02); box-shadow: 0 0 0 3px var(--cream), 0 0 60px rgba(232, 181, 106, .55); }
+  .revealed .option .n { opacity: 1; }
+  .option .check { position: relative; z-index: 1; font-size: 1.2em; display: none; }
+  .revealed .option.right .check { display: inline; }
+
+  /* ---------- PODIO ---------- */
+  .board { flex: 1; display: flex; flex-direction: column; align-items: center; padding-bottom: 8vh; min-height: 0; }
+  .board h2 { font-size: clamp(2.2rem, 4.6vw, 6rem); text-align: center; }
+  .board .ruled { font-size: clamp(.95rem, 1.5vw, 1.8rem); margin: 1.4vh 0 2vh; padding-inline: 2em; }
+  .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 1.6vw; width: min(70vw, 1200px); }
+  .pcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+  .pname { font: 700 clamp(1.1rem, 2vw, 2.6rem)/1.1 var(--ui); text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .3em; animation: rise .6s both; }
+  .pscore { font: 300 clamp(.95rem, 1.5vw, 1.9rem) var(--display); color: var(--gold-soft); margin: .3em 0 .8em; animation: rise .6s both; }
+  .pblock { width: 100%; border-radius: 18px 18px 6px 6px; display: flex; justify-content: center; padding-top: 2vh; font: 200 clamp(3rem, 6vw, 8rem)/1 var(--display); transform-origin: bottom; animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 20px 60px rgba(0, 0, 0, .5); }
+  .p1 .pblock { height: 22vh; background: linear-gradient(180deg, #f0c27a, #b8692b); color: #2a1608; }
+  .p2 .pblock { height: 16vh; background: linear-gradient(180deg, #e9dccb, #9b8b78); color: #2a1f16; }
+  .p3 .pblock { height: 11.5vh; background: linear-gradient(180deg, #d98d4f, #7d3f17); color: #2a1406; }
+  .final .p1 .pblock { height: 26vh; } .final .p2 .pblock { height: 19vh; } .final .p3 .pblock { height: 14vh; }
+  .p1 .pname { font-size: clamp(1.3rem, 2.5vw, 3.2rem); color: var(--gold-soft); }
+  .crown { font-size: clamp(1.6rem, 3vw, 3.6rem); animation: pop .6s both; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .rows { width: min(70vw, 1100px); display: grid; grid-template-columns: 1fr; gap: .7vh; margin-top: 2vh; }
+  .final .rows { grid-template-columns: 1fr 1fr; width: min(80vw, 1300px); }
+  .row { display: grid; grid-template-columns: 3.2em 1fr auto 4.5em; align-items: center; gap: 1vw; padding: .85vh 1.4vw; border-radius: 14px; font: 600 clamp(.95rem, 1.45vw, 1.8rem) var(--ui); animation: rise .5s both; }
+  .row .rk { font: 300 1.3em var(--display); color: var(--gold); }
+  .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .sc { font: 400 1em var(--display); color: var(--gold-soft); }
+  .mv { font-size: .8em; text-align: right; }
+  .mv.up { color: var(--ok); } .mv.down { color: var(--bad); }
+  .final h2 { font-size: clamp(2.8rem, 6vw, 8rem); }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+  /* ---------- CONTROLES ---------- */
+  .ctrl { position: fixed; right: 1.4vw; bottom: 2vh; display: flex; gap: 8px; align-items: center; z-index: 20; transition: opacity .3s; }
+  .ctrl.dim { opacity: .12; } .ctrl.dim:hover { opacity: 1; }
+  .ctrl .hint { font-size: .85rem; color: var(--muted); margin-right: 6px; }
+  .menu { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; gap: 4px; padding: 8px; min-width: 260px; }
+  .menu button { text-align: left; background: none; border: 0; color: var(--cream); font: 500 .95rem var(--ui); padding: .7em .9em; border-radius: 10px; cursor: pointer; }
+  .menu button:hover { background: rgba(232, 181, 106, .12); }
+  .conn { position: fixed; top: 12px; right: 14px; font-size: .8rem; color: var(--bad); z-index: 30; }
+
+  #auth { position: fixed; inset: 0; display: grid; place-items: center; z-index: 40; background: rgba(5, 3, 2, .7); }
+  #auth form { padding: 32px; display: grid; gap: 14px; width: min(360px, 90vw); text-align: center; }
+</style>
+</head>
+<body>
+<script src="/js/bg.js" data-density="1.2"></script>
+
+<div id="screen"></div>
+<img class="brand" id="brand" src="/img/logo-blanco.webp" alt="Mariva">
+<canvas id="confetti"></canvas>
+<div class="conn hidden" id="conn">● Reconectando…</div>
+
+<div class="ctrl" id="ctrl">
+  <span class="hint" id="hint"></span>
+  <div style="position:relative">
+    <div class="menu glass hidden" id="menu">
+      <button data-m="fs">⛶ Pantalla completa (F)</button>
+      <button data-m="hide">◐ Atenuar controles (H)</button>
+      <button data-m="admin">✎ Abrir admin de preguntas</button>
+      <button data-m="restart">↺ Reiniciar quiz (mantener jugadores)</button>
+      <button data-m="wipe">⨯ Reiniciar todo (sacar jugadores)</button>
+    </div>
+    <button class="btn ghost small" id="menuBtn" title="Opciones">⋯</button>
+  </div>
+  <button class="btn" id="nextBtn">Comenzar ▸</button>
+</div>
+
+<div id="auth" class="hidden">
+  <form class="glass" id="authForm">
+    <img src="/img/logo-blanco.webp" style="width:150px;margin:0 auto 6px" alt="Mariva">
+    <div class="display" style="font-size:1.5rem">Pantalla del quiz</div>
+    <input id="pin" type="password" placeholder="PIN del conductor" required>
+    <button class="btn">Entrar</button>
+    <div id="authErr" style="color:var(--bad);min-height:1.2em"></div>
+  </form>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const LETTERS = ['A', 'B', 'C', 'D'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('es-AR');
+const socket = io({ autoConnect: false });
+let PIN = sessionStorage.getItem('quizPin') || '';
+let S = null, viewKey = '', deadline = 0, phaseDur = 0, joinUrl = '';
+
+fetch('/api/info').then(r => r.json()).then(i => { joinUrl = i.joinUrl; if (S && S.phase === 'lobby') render(true); });
+
+/* ---------- auth ---------- */
+function auth(pin) {
+  socket.emit('host:auth', pin, res => {
+    if (res && res.ok) { PIN = pin; sessionStorage.setItem('quizPin', pin); $('#auth').classList.add('hidden'); }
+    else { $('#auth').classList.remove('hidden'); $('#authErr').textContent = PIN ? 'PIN incorrecto' : ''; }
+  });
+}
+$('#authForm').onsubmit = e => { e.preventDefault(); PIN = $('#pin').value.trim(); auth(PIN); };
+socket.on('connect', () => { $('#conn').classList.add('hidden'); auth(PIN); });
+socket.on('disconnect', () => $('#conn').classList.remove('hidden'));
+socket.on('state', s => { S = s; deadline = performance.now() + (s.remaining || 0); render(); });
+socket.connect();
+
+/* ---------- controles ---------- */
+const NEXT_LABEL = {
+  lobby: 'Comenzar ▸', intro: 'Mostrar opciones ▸', question: 'Cerrar respuestas ▸',
+  reveal: 'Ver podio ▸', leaderboard: 'Siguiente pregunta ▸', final: '',
+};
+function updateCtrl() {
+  let label = NEXT_LABEL[S.phase];
+  if (S.phase === 'reveal' && S.qIndex >= S.total - 1) label = 'Ver ganadores ▸';
+  $('#nextBtn').textContent = label;
+  $('#nextBtn').classList.toggle('hidden', !label);
+  $('#nextBtn').disabled = S.phase === 'lobby' && (!S.totalQuestionsAvailable || !S.playerCount);
+  $('#hint').textContent = S.phase === 'lobby' && !S.totalQuestionsAvailable ? 'No hay preguntas cargadas' : 'Espacio = siguiente';
+}
+function next() { if (!$('#nextBtn').disabled && !$('#nextBtn').classList.contains('hidden')) socket.emit('host:next'); }
+$('#nextBtn').onclick = next;
+$('#menuBtn').onclick = () => $('#menu').classList.toggle('hidden');
+$('#menu').onclick = e => {
+  const m = e.target.dataset.m; if (!m) return;
+  $('#menu').classList.add('hidden');
+  if (m === 'fs') toggleFs();
+  if (m === 'hide') $('#ctrl').classList.toggle('dim');
+  if (m === 'admin') open('/admin', '_blank');
+  if (m === 'restart' && confirm('¿Reiniciar el quiz? Los puntajes vuelven a 0 y los jugadores siguen conectados.')) socket.emit('host:reset', { keepPlayers: true });
+  if (m === 'wipe' && confirm('¿Reiniciar todo? Se desconecta a todos los jugadores y tienen que volver a entrar.')) socket.emit('host:reset', { keepPlayers: false });
+};
+function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') { e.preventDefault(); next(); }
+  if (e.key === 'f' || e.key === 'F') toggleFs();
+  if (e.key === 'h' || e.key === 'H') $('#ctrl').classList.toggle('dim');
+});
+
+/* ---------- render ---------- */
+function render(force) {
+  if (!S) return;
+  updateCtrl();
+  const key = `${S.phase}:${S.qIndex}`;
+  const same = key === viewKey && !force;
+  viewKey = key;
+  if (S.phase !== 'final') stopConfetti();
+  $('#brand').classList.toggle('hidden', ['question', 'reveal', 'leaderboard'].includes(S.phase));
+  const scr = $('#screen');
+
+  if (S.phase === 'lobby') {
+    if (!same) scr.innerHTML = lobbyHTML();
+    $('#pcount').textContent = fmt(S.playerCount);
+    $('#plabel').textContent = S.playerCount === 1 ? 'jugador conectado' : 'jugadores conectados';
+    renderChips();
+  }
+  else if (S.phase === 'intro') { if (!same) { scr.innerHTML = introHTML(); phaseDur = S.remaining; } }
+  else if (S.phase === 'question') { if (!same) { scr.innerHTML = questionHTML(false); phaseDur = S.question.time * 1000; } $('#answered').textContent = fmt(S.answeredCount); }
+  else if (S.phase === 'reveal') { if (!same) { scr.innerHTML = questionHTML(true); requestAnimationFrame(fillBars); } }
+  else if (S.phase === 'leaderboard') { if (!same) scr.innerHTML = boardHTML(false); }
+  else if (S.phase === 'final') { if (!same) { scr.innerHTML = boardHTML(true); startConfetti(); } }
+}
+
+function lobbyHTML() {
+  return `
+  <div class="lobby">
+    <div class="rise">
+      <div class="eyebrow"><span class="sparkle">✦</span> Fiesta de Fin de Año</div>
+      <h1 class="display">Quiz<br>de fin<br>de año</h1>
+      <div class="ruled">Entrá desde tu celular</div>
+      <div class="join">
+        <div class="qr"><img src="/api/qr.svg?v=${Date.now()}" alt="QR"></div>
+        <div class="join-url"><small>Escaneá el QR o entrá a</small>${esc(joinUrl.replace(/^https?:\/\//, ''))}</div>
+      </div>
+    </div>
+    <div class="players-panel glass rise" style="animation-delay:.15s">
+      <div class="count"><b id="pcount">0</b><span id="plabel">jugadores conectados</span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>`;
+}
+let shownChips = new Set();
+function renderChips() {
+  const el = $('#chips'); if (!el) return;
+  const ids = new Set(S.names.map(n => n.id));
+  if (!S.names.length) { el.innerHTML = '<span class="muted waiting" style="font-size:1.3rem">Esperando jugadores…</span>'; shownChips = new Set(); return; }
+  if (el.querySelector('.waiting')) el.innerHTML = '';
+  [...el.children].forEach(c => { if (!ids.has(c.dataset.id)) { c.remove(); shownChips.delete(c.dataset.id); } });
+  // los más nuevos primero
+  for (const n of S.names) {
+    if (shownChips.has(n.id)) continue;
+    const c = document.createElement('span');
+    c.className = 'chip'; c.dataset.id = n.id; c.textContent = n.name; c.title = 'Click para sacar';
+    el.prepend(c); shownChips.add(n.id);
+  }
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (c && confirm(`¿Sacar a "${c.textContent}" del juego?`)) socket.emit('host:kick', c.dataset.id);
+});
+
+function introHTML() {
+  return `
+  <div class="intro">
+    <div class="ruled rise">Pregunta ${S.qIndex + 1} de ${S.total}</div>
+    <h2 class="qtitle rise" style="animation-delay:.1s">${esc(S.question.text)}</h2>
+    <div class="bar"><i id="introBar"></i></div>
+  </div>`;
+}
+
+function questionHTML(revealed) {
+  const q = S.question;
+  const d = S.distribution || [];
+  const media = revealed && !q.image
+    ? `<div class="reveal-msg pop"><b>${fmt(S.correctCount)}</b><span>de ${fmt(S.answeredCount)} respuestas fueron correctas</span></div>`
+    : q.image ? `<img src="${esc(q.image)}" alt="">` : '';
+  return `
+  <div class="q ${revealed ? 'revealed' : ''} ${q.image ? '' : 'noimg'}">
+    <div class="q-head">
+      <div class="stat">${revealed
+        ? (q.image ? `<b>${fmt(S.correctCount)}</b><span>acertaron</span>` : `<b>${fmt(S.answeredCount)}</b><span>respuestas</span>`)
+        : `<b id="answered">${fmt(S.answeredCount)}</b><span>respuestas</span>`}</div>
+      <h2 class="qtitle">${esc(q.text)}</h2>
+      ${revealed
+        ? `<div class="stat"><b>${S.qIndex + 1}<span style="font-size:.4em;letter-spacing:0">/${S.total}</span></b><span>pregunta</span></div>`
+        : `<div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="45"/><circle class="prog" id="tprog" cx="50" cy="50" r="45" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg><b id="tnum">${q.time}</b></div>`}
+    </div>
+    <div class="media">${media}</div>
+    <div class="options">
+      ${q.options.map((o, i) => `
+        <div class="option ${revealed ? (i === q.correct ? 'right' : 'wrong') : ''}" style="background:var(--opt-${q.type === 'tf' ? (i === 0 ? 1 : 2) : i});animation-delay:${i * .07}s">
+          <div class="fill" data-pct="${revealed && S.answeredCount ? Math.round((d[i] || 0) / S.answeredCount * 100) : 0}"></div>
+          <span class="opt-badge">${q.type === 'tf' ? (i === 0 ? '✓' : '✕') : LETTERS[i]}</span>
+          <span class="txt">${esc(o)}</span>
+          <span class="check">✔</span>
+          <span class="n">${fmt(d[i] || 0)}</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+function fillBars() { document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.pct + '%'); }
+
+function boardHTML(final) {
+  const top = S.top || [];
+  const [p1, p2, p3] = top;
+  const col = (p, n) => p ? `
+    <div class="pcol p${n}">
+      ${n === 1 ? '<div class="crown">✦</div>' : ''}
+      <div class="pname" style="animation-delay:${podDelay(n) + .6}s">${esc(p.name)}</div>
+      <div class="pscore" style="animation-delay:${podDelay(n) + .7}s">${fmt(p.score)} pts</div>
+      <div class="pblock" style="animation-delay:${podDelay(n)}s">${n}</div>
+    </div>` : `<div class="pcol p${n}"></div>`;
+  const rows = top.slice(3).map((p, i) => {
+    const mv = p.prevRank && p.prevRank !== p.rank
+      ? (p.prevRank > p.rank ? `<span class="mv up">▲ ${p.prevRank - p.rank}</span>` : `<span class="mv down">▼ ${p.rank - p.prevRank}</span>`)
+      : '<span class="mv muted">–</span>';
+    return `<div class="row glass" style="animation-delay:${1.6 + i * .08}s"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span>${mv}</div>`;
+  }).join('');
+  return `
+  <div class="board ${final ? 'final' : ''}">
+    <h2 class="display rise">${final ? 'Ganadores' : 'Podio'}</h2>
+    <div class="ruled rise" style="animation-delay:.1s">${final ? `Resultado final · ${S.total} preguntas` : `Después de la pregunta ${S.qIndex + 1} de ${S.total}`}</div>
+    <div class="podium">${col(p2, 2)}${col(p1, 1)}${col(p3, 3)}</div>
+    ${rows ? `<div class="rows">${rows}</div>` : ''}
+  </div>`;
+}
+function podDelay(n) { return { 3: .2, 2: .5, 1: .85 }[n]; }
+
+/* ---------- reloj ---------- */
+(function tick() {
+  if (S) {
+    const left = Math.max(0, deadline - performance.now());
+    if (S.phase === 'question') {
+      const p = $('#tprog'), n = $('#tnum'), t = $('#timer');
+      if (p) {
+        p.style.strokeDashoffset = 282.7 * (1 - left / phaseDur);
+        n.textContent = Math.ceil(left / 1000);
+        t.classList.toggle('low', left < 5000);
+      }
+    } else if (S.phase === 'intro') {
+      const b = $('#introBar'); if (b) b.style.transform = `scaleX(${left / (phaseDur || 1)})`;
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- confetti dorado ---------- */
+let confettiOn = false, parts = [];
+const cv = $('#confetti'), cx = cv.getContext('2d');
+function startConfetti() {
+  confettiOn = true;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const colors = ['#f0c27a', '#b8692b', '#f7efe4', '#d98d4f', '#e8b56a'];
+  parts = Array.from({ length: 220 }, () => ({
+    x: Math.random() * cv.width, y: -Math.random() * cv.height, w: 6 + Math.random() * 8, h: 3 + Math.random() * 5,
+    vy: 1.5 + Math.random() * 3, vx: -1 + Math.random() * 2, r: Math.random() * 6, vr: -.1 + Math.random() * .2,
+    c: colors[Math.random() * colors.length | 0],
+  }));
+  (function loop() {
+    if (!confettiOn) return;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y > cv.height + 20) { p.y = -20; p.x = Math.random() * cv.width; }
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+function stopConfetti() { if (!confettiOn) return; confettiOn = false; cx.clearRect(0, 0, cv.width, cv.height); }
+</script>
+</body>
+</html>
